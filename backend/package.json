@@ -10,6 +10,8 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
+    "migration:up": "npm run build && node dist/database/migrate.js up",
+    "migration:down": "npm run build && node dist/database/migrate.js down",
     "test": "vitest run --config vitest.config.mts",
     "test:watch": "vitest --config vitest.config.mts",
     "test:integration": "vitest run --config vitest.integration.config.mts"
@@ -20,11 +22,14 @@
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
     "@nestjs/sequelize": "^12.0.1",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "sequelize": "^6.37.8",
-    "sequelize-typescript": "^2.1.6"
+    "sequelize-typescript": "^2.1.6",
+    "umzug": "3.8.3"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",
