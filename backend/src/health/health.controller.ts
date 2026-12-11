@@ -9,7 +9,8 @@ export class HealthController {
   async check(): Promise<{ status: 'ok'; database: 'up' }> {
     const database = await this.healthService.checkDatabase();
     if (database === 'down') {
-      throw new ServiceUnavailableException({ status: 'error', database });
+      // No payload: the common error filter sends the one error shape for every error.
+      throw new ServiceUnavailableException();
     }
     return { status: 'ok', database };
   }

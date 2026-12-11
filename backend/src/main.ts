@@ -3,11 +3,14 @@ import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { AppEnv, EnvValidationError } from './config/env.validation';
+import { configureApp } from './common/configure-app';
 
 const logger = new Logger('Bootstrap');
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+  // Global validation and error format, shared with the integration tests.
+  configureApp(app);
   // On SIGTERM/SIGINT, close the database pool before exiting, so connections are not dropped mid-query.
   app.enableShutdownHooks();
   const config = app.get<ConfigService<AppEnv, true>>(ConfigService);

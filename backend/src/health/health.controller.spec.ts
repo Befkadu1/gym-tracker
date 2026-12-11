@@ -13,15 +13,12 @@ describe('HealthController', () => {
     await expect(createController('up').check()).resolves.toEqual({ status: 'ok', database: 'up' });
   });
 
-  it('throws 503 with exactly the status body when the database is down', async () => {
+  it('throws ServiceUnavailableException with no payload when the database is down', async () => {
     const error = await createController('down')
       .check()
       .catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ServiceUnavailableException);
-    expect((error as ServiceUnavailableException).getResponse()).toEqual({
-      status: 'error',
-      database: 'down',
-    });
+    expect((error as ServiceUnavailableException).getStatus()).toBe(503);
   });
 });
