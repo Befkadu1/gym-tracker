@@ -25,7 +25,7 @@ currently in progress. Coding agents and developers must follow it.
 | M5: Recovery and Advanced Features | Not started |
 | M6: Production Readiness | Not started |
 
-Current slice: **M1(c): Get one, update, delete** (not started). M1(b) is complete and awaiting commit approval.
+Current slice: **M1(d): Angular app shell and exercise list page** (not started). M1(c) is complete and committed.
 
 ---
 
@@ -62,8 +62,8 @@ catalogue that users can list and maintain through the API and the web UI.
 | Slice | Scope | Status |
 |---|---|---|
 | M1(a) | Repository layout, Docker Compose PostgreSQL, config validation, `/health`, test setup | Done (committed) |
-| M1(b) | First migration, create and list endpoints, validation, error format | Done (awaiting commit approval) |
-| M1(c) | Get one, update (PUT), delete (hard), 404 and 409 responses | Not started |
+| M1(b) | First migration, create and list endpoints, validation, error format | Done (committed) |
+| M1(c) | Get one, update (PUT), delete (hard), 404 and 409 responses | Done (committed) |
 | M1(d) | Angular app shell and exercise list page (Signals) | Not started |
 | M1(e) | Angular create and edit form with validation | Not started |
 | M1(f) | Idempotent seed script with the approved starter exercises | Not started (seed list needs approval) |
