@@ -1,0 +1,34 @@
+# Local development services. Start the database with:
+#   cp .env.example .env
+#   docker compose up -d db
+
+name: gym-tracker
+
+services:
+  db:
+    # Pinned to a specific PostgreSQL 18 release so every developer and the
+    # test setup run the same database version.
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      # The ":?" syntax stops compose with a clear message if a value is missing.
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+    ports:
+      # Bound to localhost only so the database is not reachable from the network.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql, so mount the parent folder.
+      - gym-tracker-db:/var/lib/postgresql
+      # Runs the SQL files in this folder once, when the data volume is first created.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # $$ escapes the variable so it is read inside the container, not by compose.
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  gym-tracker-db:
