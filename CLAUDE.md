@@ -68,3 +68,22 @@ mistakes constructively.
 
 Prioritise readability, simplicity, type safety,
 testability and maintainability.
+
+## Roadmap and status (source of truth)
+
+The project roadmap is in [ROADMAP.md](ROADMAP.md). Read it before planning or
+implementing anything. It lists every milestone (M1 to M6), each slice, its
+acceptance criteria and the open decisions.
+
+**Current milestone:** M1, Project Foundation and Exercise Library.
+**Current slice:** M1(c), Get one, update, delete (not started).
+**Completed slices:** M1(a), Project foundation (committed). M1(b), Create and list exercises (complete, awaiting commit approval).
+
+Rules for coding agents:
+
+- Implement only the current slice. Never build features from a later slice or milestone.
+- Explain the design and wait for approval before writing code for each slice.
+- Update the status tables in ROADMAP.md when a slice starts, is blocked, or is completed,
+  and update the "Current slice" line above.
+- Do not resolve open decisions yourself. Ask the project owner.
+- Keep the architecture and conventions in this file. Justify any new library (rule 10).

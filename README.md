@@ -27,7 +27,25 @@ npm start            # run the compiled build
 ```
 
 Health check: `GET /health` returns `200 {"status":"ok","database":"up"}` when the database
-answers, and `503 {"status":"error","database":"down"}` when it does not.
+answers. When it does not, it returns `503` with the common error body:
+
+```json
+{ "statusCode": 503, "code": "service_unavailable", "message": "Service Unavailable" }
+```
+
+### Error responses
+
+Every error uses the same body: `statusCode`, `code` and `message`. Validation errors also list
+`details`, one entry per field.
+
+| Status | `code` | When |
+|---|---|---|
+| 400 | `validation_failed` | A field is invalid. `details` gives `field` and `message` for each one. |
+| 400 | `bad_request` | The request body is not valid JSON. |
+| 404 | `not_found` | No route matches the request. Other HTTP errors use a code derived from their status text. |
+| 409 | `exercise_name_taken` | Another exercise already has this name, ignoring letter case. |
+| 500 | `internal_error` | An unexpected failure. The cause is logged on the server and never sent. |
+| 503 | `service_unavailable` | A dependency is down, for example the database in `/health`. |
 
 ## Tests
 
@@ -43,7 +61,7 @@ Run them from the `backend/` folder. Integration tests use NestJS `TestingModule
 
 ### Test database safety rules
 
-- Integration tests only ever use the `gym_tracker_test` database. Each integration test file checks that the database name ends in `_test` before it connects, and refuses to run otherwise.
+- Integration tests only ever use the `gym_tracker_test` database. `createTestApp` checks the database name that the connection uses before any query runs, and refuses to run otherwise.
 - Integration tests run one file at a time, so they never share the database concurrently.
 - Tests never reset, truncate or modify the development database `gym_tracker`.
 - Tests must not use the development database for writes. Only the health check (a read-only `SELECT`) touches the database today.
@@ -58,6 +76,7 @@ docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "CREATE DA
 
 - PostgreSQL 18.7 runs in Docker, bound to `127.0.0.1` only.
 - The schema changes only through migrations. Sequelize never creates or alters tables on its own (`synchronize` is off).
+- `npm run migration:down` drops the `exercises` table and all of its data permanently. There is no undo.
 - `docker compose down` stops the database and keeps its data. `docker compose down -v` **deletes all data**, including the development database.
 
 ## Project layout
