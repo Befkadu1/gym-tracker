@@ -13,4 +13,4 @@ export interface Exercise {
 }
 
 /** What a caller provides to create an exercise. The id and timestamps are assigned by the database. */
-export type NewExercise = Pick<Exercise, 'name' | 'muscleGroup' | 'equipment' | 'description'>;
+export type ExerciseFields = Pick<Exercise, 'name' | 'muscleGroup' | 'equipment' | 'description'>;

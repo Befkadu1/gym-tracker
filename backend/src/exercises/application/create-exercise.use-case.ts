@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Exercise, NewExercise } from '../domain/exercise';
+import type { Exercise, ExerciseFields } from '../domain/exercise';
 import { EXERCISE_REPOSITORY, type ExerciseRepository } from './exercise-repository';
 
 @Injectable()
 export class CreateExerciseUseCase {
   constructor(@Inject(EXERCISE_REPOSITORY) private readonly repository: ExerciseRepository) {}
 
-  execute(input: NewExercise): Promise<Exercise> {
+  execute(input: ExerciseFields): Promise<Exercise> {
     return this.repository.create(input);
   }
 }

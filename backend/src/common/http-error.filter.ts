@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { STATUS_CODES } from 'node:http';
 import { ConflictError } from './errors/conflict.error';
+import { NotFoundError } from './errors/not-found.error';
 import { ValidationFailedException } from './validation-failed.exception';
 
 /** The one error shape every response uses. details appears only for validation_failed. */
@@ -54,6 +55,9 @@ export class HttpErrorFilter implements ExceptionFilter {
     }
     if (exception instanceof ConflictError) {
       return { statusCode: 409, code: exception.code, message: exception.message };
+    }
+    if (exception instanceof NotFoundError) {
+      return { statusCode: 404, code: exception.code, message: exception.message };
     }
     if (isMalformedJson(exception)) {
       return { statusCode: 400, code: 'bad_request', message: 'Request body is not valid JSON.' };

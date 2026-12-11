@@ -9,11 +9,12 @@ function trimText(value: unknown): unknown {
 }
 
 /**
- * Request body for POST /exercises. Validation runs after the @Transform steps.
+ * The exercise fields a client sends. POST /exercises and PUT /exercises/:id both use these rules, so they
+ * stay the same. Validation runs after the @Transform steps.
  * Decorators are applied bottom-up, so the bottom-most rule is checked first. The error filter reports
  * only the first failing rule per field, so each required field lists its "is required" rule last.
  */
-export class CreateExerciseDto {
+export class ExerciseInputDto {
   @Transform(({ value }: { value: unknown }) => trimText(value))
   @Length(1, 100, { message: 'name must be between 1 and 100 characters' })
   @IsString({ message: 'name must be a string' })

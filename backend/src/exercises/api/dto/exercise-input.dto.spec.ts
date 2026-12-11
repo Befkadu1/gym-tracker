@@ -2,11 +2,11 @@ import { ArgumentMetadata, ValidationPipe } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { VALIDATION_PIPE_OPTIONS } from '../../../common/configure-app';
 import { ValidationDetail, ValidationFailedException } from '../../../common/validation-failed.exception';
-import { CreateExerciseDto } from './create-exercise.dto';
+import { ExerciseInputDto } from './exercise-input.dto';
 
 // The tests use the same pipe options as the running app, so they check the real validation path.
 const pipe = new ValidationPipe(VALIDATION_PIPE_OPTIONS);
-const metadata: ArgumentMetadata = { type: 'body', metatype: CreateExerciseDto };
+const metadata: ArgumentMetadata = { type: 'body', metatype: ExerciseInputDto };
 
 const validBody = {
   name: 'Bench press',
@@ -14,9 +14,9 @@ const validBody = {
   equipment: 'Barbell',
 };
 
-async function accept(body: unknown): Promise<CreateExerciseDto> {
+async function accept(body: unknown): Promise<ExerciseInputDto> {
   const result: unknown = await pipe.transform(body, metadata);
-  return result as CreateExerciseDto;
+  return result as ExerciseInputDto;
 }
 
 async function rejectWith(body: unknown): Promise<readonly ValidationDetail[]> {
@@ -29,7 +29,7 @@ async function rejectWith(body: unknown): Promise<readonly ValidationDetail[]> {
   throw new Error('Expected validation to fail');
 }
 
-describe('CreateExerciseDto validation', () => {
+describe('ExerciseInputDto validation', () => {
   it('accepts a valid body', async () => {
     const dto = await accept(validBody);
 

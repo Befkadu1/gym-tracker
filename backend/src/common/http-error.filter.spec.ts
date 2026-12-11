@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConflictError } from './errors/conflict.error';
+import { NotFoundError } from './errors/not-found.error';
 import { HttpErrorFilter } from './http-error.filter';
 import { ValidationFailedException } from './validation-failed.exception';
 
@@ -72,6 +73,17 @@ describe('HttpErrorFilter', () => {
         code: 'exercise_name_taken',
         message: 'An exercise with this name already exists.',
       },
+    });
+  });
+
+  it('turns a NotFoundError into a 404 body that carries the error\'s own code, without details', () => {
+    const { host, sent } = fakeHost();
+
+    filter.catch(new NotFoundError('exercise_not_found', 'Exercise not found.'), host);
+
+    expect(sent()).toEqual({
+      status: 404,
+      body: { statusCode: 404, code: 'exercise_not_found', message: 'Exercise not found.' },
     });
   });
 
