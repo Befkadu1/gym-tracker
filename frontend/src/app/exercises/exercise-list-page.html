@@ -1,7 +1,6 @@
 <header class="page-header">
   <h1>Exercises</h1>
-  <button type="button" class="primary-button" disabled aria-describedby="add-hint">Add exercise</button>
-  <p id="add-hint" class="hint">Available in the next step.</p>
+  <a routerLink="/exercises/new" class="primary-button">Add exercise</a>
 </header>
 
 @if (loading()) {
@@ -50,6 +49,12 @@
             <span class="tag tag-group">{{ exercise.muscleGroup }}</span>
             <span class="tag">{{ exercise.equipment }}</span>
           </div>
+          <a
+            class="edit-link"
+            [routerLink]="['/exercises', exercise.id, 'edit']"
+            [attr.aria-label]="'Edit ' + exercise.name"
+            >Edit</a
+          >
         </li>
       }
     </ul>

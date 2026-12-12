@@ -8,7 +8,15 @@ export const routes: Routes = [
   { path: '', redirectTo: 'exercises', pathMatch: 'full' },
   {
     path: 'exercises',
-    loadComponent: () =>
-      import('./exercises/exercise-list-page').then((m) => m.ExerciseListPage),
+    loadComponent: () => import('./exercises/exercise-list-page').then((m) => m.ExerciseListPage),
+  },
+  // Create and edit share one page. The page reads the optional :id route parameter to choose its mode.
+  {
+    path: 'exercises/new',
+    loadComponent: () => import('./exercises/exercise-form-page').then((m) => m.ExerciseFormPage),
+  },
+  {
+    path: 'exercises/:id/edit',
+    loadComponent: () => import('./exercises/exercise-form-page').then((m) => m.ExerciseFormPage),
   },
 ];

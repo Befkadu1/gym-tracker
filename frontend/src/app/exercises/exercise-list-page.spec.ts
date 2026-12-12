@@ -4,8 +4,14 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 import { Exercise } from './exercise';
 import { ExerciseListPage } from './exercise-list-page';
 import { ExercisesApi } from './exercises-api';
+import { provideRouter } from '@angular/router';
 
-function exercise(id: string, name: string, muscleGroup: Exercise['muscleGroup'], equipment: Exercise['equipment']): Exercise {
+function exercise(
+  id: string,
+  name: string,
+  muscleGroup: Exercise['muscleGroup'],
+  equipment: Exercise['equipment'],
+): Exercise {
   return {
     id,
     name,
@@ -34,11 +40,13 @@ describe('ExerciseListPage', () => {
     api = new ExercisesApiStub();
     TestBed.configureTestingModule({
       imports: [ExerciseListPage],
-      providers: [{ provide: ExercisesApi, useValue: api }],
+      providers: [{ provide: ExercisesApi, useValue: api }, provideRouter([])],
     });
   });
 
-  function create(items: Exercise[] = [BENCH, SQUAT, PLANK, DECLINE_PRESS]): ComponentFixture<ExerciseListPage> {
+  function create(
+    items: Exercise[] = [BENCH, SQUAT, PLANK, DECLINE_PRESS],
+  ): ComponentFixture<ExerciseListPage> {
     api.list.mockReturnValue(of(items));
     const fixture = TestBed.createComponent(ExerciseListPage);
     fixture.detectChanges();
@@ -54,7 +62,9 @@ describe('ExerciseListPage', () => {
   }
 
   function cardNames(fixture: ComponentFixture<ExerciseListPage>): string[] {
-    return Array.from(element(fixture).querySelectorAll('.exercise-card h2')).map((h) => h.textContent?.trim() ?? '');
+    return Array.from(element(fixture).querySelectorAll('.exercise-card h2')).map(
+      (h) => h.textContent?.trim() ?? '',
+    );
   }
 
   function chip(fixture: ComponentFixture<ExerciseListPage>, label: string): HTMLButtonElement {
@@ -101,7 +111,9 @@ describe('ExerciseListPage', () => {
   it('lists the muscle-group chips as "All" followed by each group present, alphabetically', () => {
     const fixture = create();
 
-    const labels = Array.from(element(fixture).querySelectorAll('.chip')).map((c) => c.textContent?.trim());
+    const labels = Array.from(element(fixture).querySelectorAll('.chip')).map((c) =>
+      c.textContent?.trim(),
+    );
     expect(labels).toEqual(['All', 'Chest', 'Core', 'Quadriceps']);
     expect(chip(fixture, 'All').getAttribute('aria-pressed')).toBe('true');
     expect(chip(fixture, 'Chest').getAttribute('aria-pressed')).toBe('false');
@@ -157,17 +169,30 @@ describe('ExerciseListPage', () => {
     expect(cardNames(fixture)).toEqual(['Bench press', 'deadlift', 'Squat']);
   });
 
-  it('shows the empty-state message and a disabled "Add exercise" button when the API returns no items', () => {
+  it('shows the empty-state message and an enabled "Add exercise" link to the create page when the API returns no items', () => {
     const fixture = create([]);
-    const addButton = Array.from(element(fixture).querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Add exercise',
+    const addLink = Array.from(element(fixture).querySelectorAll('a')).find(
+      (link) => link.textContent?.trim() === 'Add exercise',
     );
 
-    expect(text(fixture, 'p')).toContain('Available in the next step.');
     expect(element(fixture).textContent).toContain('No exercises yet.');
     expect(element(fixture).querySelector('.exercise-grid')).toBeNull();
-    expect(addButton).toBeDefined();
-    expect(addButton?.disabled).toBe(true);
+    expect(element(fixture).textContent).not.toContain('Available in the next step.');
+    expect(addLink?.getAttribute('href')).toBe('/exercises/new');
+  });
+
+  it('gives each card an "Edit" link to that exercise\'s edit page', () => {
+    const fixture = create([BENCH, SQUAT]);
+    const links = Array.from(
+      element(fixture).querySelectorAll<HTMLAnchorElement>('.exercise-card .edit-link'),
+    );
+
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/exercises/1/edit',
+      '/exercises/2/edit',
+    ]);
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['Edit', 'Edit']);
+    expect(links[0].getAttribute('aria-label')).toBe('Edit Bench press');
   });
 
   it('shows the backend error message when the error body has one', () => {

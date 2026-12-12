@@ -1,0 +1,102 @@
+<header class="page-header">
+  <h1>{{ isEditMode() ? 'Edit exercise' : 'New exercise' }}</h1>
+  <a routerLink="/exercises" class="secondary-link">Back to exercises</a>
+</header>
+
+@switch (loadStatus()) {
+  @case ('loading') {
+    <p role="status">Loading exercise...</p>
+  }
+  @case ('not-found') {
+    <p role="alert">This exercise does not exist. It may have been deleted.</p>
+  }
+  @case ('error') {
+    <div class="load-error">
+      <p role="alert">Could not load this exercise. Please try again.</p>
+      <button type="button" class="primary-button" (click)="retry()">Try again</button>
+    </div>
+  }
+  @default {
+    <form class="exercise-form" [formGroup]="form" (ngSubmit)="submit()">
+      @let nameError = fieldError('name');
+      <div class="field">
+        <label for="exercise-name">Name</label>
+        <input
+          id="exercise-name"
+          type="text"
+          formControlName="name"
+          autocomplete="off"
+          [attr.aria-invalid]="nameError ? 'true' : null"
+          [attr.aria-describedby]="nameError ? 'exercise-name-error' : null"
+        />
+        @if (nameError; as message) {
+          <p id="exercise-name-error" class="field-error">{{ message }}</p>
+        }
+      </div>
+
+      @let muscleGroupError = fieldError('muscleGroup');
+      <div class="field">
+        <label for="exercise-muscle-group">Muscle group</label>
+        <select
+          id="exercise-muscle-group"
+          formControlName="muscleGroup"
+          [attr.aria-invalid]="muscleGroupError ? 'true' : null"
+          [attr.aria-describedby]="muscleGroupError ? 'exercise-muscle-group-error' : null"
+        >
+          <option value="">Select a muscle group</option>
+          @for (group of muscleGroups; track group) {
+            <option [value]="group">{{ group }}</option>
+          }
+        </select>
+        @if (muscleGroupError; as message) {
+          <p id="exercise-muscle-group-error" class="field-error">{{ message }}</p>
+        }
+      </div>
+
+      @let equipmentError = fieldError('equipment');
+      <div class="field">
+        <label for="exercise-equipment">Equipment</label>
+        <select
+          id="exercise-equipment"
+          formControlName="equipment"
+          [attr.aria-invalid]="equipmentError ? 'true' : null"
+          [attr.aria-describedby]="equipmentError ? 'exercise-equipment-error' : null"
+        >
+          <option value="">Select equipment</option>
+          @for (item of equipmentOptions; track item) {
+            <option [value]="item">{{ item }}</option>
+          }
+        </select>
+        @if (equipmentError; as message) {
+          <p id="exercise-equipment-error" class="field-error">{{ message }}</p>
+        }
+      </div>
+
+      @let descriptionError = fieldError('description');
+      <div class="field">
+        <label for="exercise-description">Description (optional)</label>
+        <textarea
+          id="exercise-description"
+          rows="4"
+          formControlName="description"
+          [attr.aria-invalid]="descriptionError ? 'true' : null"
+          [attr.aria-describedby]="descriptionError ? 'exercise-description-error' : null"
+        ></textarea>
+        @if (descriptionError; as message) {
+          <p id="exercise-description-error" class="field-error">{{ message }}</p>
+        }
+      </div>
+
+      @if (formError(); as message) {
+        <p role="alert" class="form-error">{{ message }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" class="primary-button" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
+        <a routerLink="/exercises" class="secondary-link">Cancel</a>
+      </div>
+    </form>
+  }
+}
