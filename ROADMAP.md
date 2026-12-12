@@ -41,7 +41,9 @@ catalogue that users can list and maintain through the API and the web UI.
 - Angular list page and create/edit form.
 - Idempotent seed script with common exercises.
 
-**Out of scope:** authentication, per-user data, workouts, pagination, search, image uploads.
+**Out of scope:** authentication, per-user data, workouts, pagination, server-side search, image
+uploads. Client-side name search and muscle-group filtering on the list page were added to M1(d)
+by owner decision (filtering and sorting happen in the browser; no API change).
 
 **Fixed decisions (approved):**
 - Each exercise has one primary muscle group and one equipment type.
