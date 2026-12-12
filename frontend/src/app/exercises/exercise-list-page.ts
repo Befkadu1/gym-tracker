@@ -1,8 +1,8 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Exercise, MuscleGroup } from './exercise';
-import { ExercisesApi } from './exercises-api';
+import { ExercisesApi, readApiError } from './exercises-api';
 
 const GENERIC_ERROR = 'Could not load exercises. Please try again.';
 
@@ -12,6 +12,7 @@ type GroupFilter = typeof ALL_GROUPS | MuscleGroup;
 
 @Component({
   selector: 'app-exercise-list-page',
+  imports: [RouterLink],
   templateUrl: './exercise-list-page.html',
   styleUrl: './exercise-list-page.css',
 })
@@ -83,12 +84,5 @@ export class ExerciseListPage {
 
 /** Uses the backend's { message } when the error body has one, otherwise a generic text (for example, when offline). */
 function errorMessage(error: unknown): string {
-  if (error instanceof HttpErrorResponse && hasMessage(error.error)) {
-    return error.error.message;
-  }
-  return GENERIC_ERROR;
-}
-
-function hasMessage(body: unknown): body is { message: string } {
-  return typeof body === 'object' && body !== null && 'message' in body && typeof body.message === 'string';
+  return readApiError(error)?.message ?? GENERIC_ERROR;
 }
