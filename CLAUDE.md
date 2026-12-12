@@ -24,7 +24,11 @@ modern software engineering practices.
 4. Explain why a particular approach is preferable
    to alternative solutions.
 
-5. Follow SOLID principles and Clean Architecture.
+5. Follow SOLID principles and maintain clear separation of concerns. Use a simple, modular,
+   layered architecture following NestJS conventions. Keep controllers responsible for HTTP
+   handling, services responsible for business logic, and models responsible for database
+   representation. Introduce repositories, interfaces, use cases, or additional architectural
+   layers only when justified by actual complexity or requirements.
 
 6. Use readable, maintainable TypeScript.
 

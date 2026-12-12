@@ -57,6 +57,20 @@ catalogue that users can list and maintain through the API and the web UI.
 - Errors use one shape: `statusCode`, `code`, `message`.
 - Migrations are the only way to change the schema.
 
+**Architecture decisions (approved):**
+- Use conventional NestJS feature modules.
+- Use Controller → Service → Sequelize Model. The exercises feature is flat:
+  `exercises.controller.ts`, `exercises.service.ts`, `exercises.module.ts`, `exercise.model.ts`,
+  `exercise.types.ts`, `exercise.errors.ts` and `dto/`.
+- Keep `ExerciseInputDto` shared between POST and PUT.
+- Keep `ExerciseIdParamDto` for UUID validation of `:id`.
+- Keep Sequelize models separate from DTOs. Responses are built from the model's output shape.
+- Use Umzug for database migrations, with `SequelizeMeta` as the storage table.
+- Use a global `ValidationPipe` and one error filter, so every error has the same body.
+- Keep unit tests (mocked model, no database) and integration tests (real test database).
+- Do not introduce repository interfaces, one-class-per-use-case, or extra layers without a
+  concrete justification recorded here first.
+
 ### Slices
 
 | Slice | Scope | Status |
