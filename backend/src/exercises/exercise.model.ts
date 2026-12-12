@@ -1,7 +1,6 @@
 import { literal } from 'sequelize';
 import { Column, CreatedAt, DataType, Default, Model, PrimaryKey, Table, UpdatedAt } from 'sequelize-typescript';
-import type { Equipment } from '../domain/equipment';
-import type { MuscleGroup } from '../domain/muscle-group';
+import type { Equipment, MuscleGroup } from './exercise.types';
 
 /**
  * Sequelize mapping for the `exercises` table. The table itself is created by a migration,

@@ -3,7 +3,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createTestApp, migrateUp, resetExercises } from '../../testing/integration-database';
+import { createTestApp, migrateUp, resetExercises } from '../testing/integration-database';
 
 const validExercise = {
   name: 'Bench press',

@@ -1,7 +1,7 @@
 import { ArgumentMetadata, ValidationPipe } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
-import { VALIDATION_PIPE_OPTIONS } from '../../../common/configure-app';
-import { ValidationDetail, ValidationFailedException } from '../../../common/validation-failed.exception';
+import { VALIDATION_PIPE_OPTIONS } from '../../common/configure-app';
+import { ValidationDetail, ValidationFailedException } from '../../common/validation-failed.exception';
 import { ExerciseInputDto } from './exercise-input.dto';
 
 // The tests use the same pipe options as the running app, so they check the real validation path.

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EQUIPMENT } from './equipment';
-import { MUSCLE_GROUPS } from './muscle-group';
+import { EQUIPMENT, MUSCLE_GROUPS } from './exercise.types';
 
 // These lists are the approved product decisions. A change here must also change the database
 // constraint in a new migration, which the integration test checks.

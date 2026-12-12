@@ -1,7 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsDefined, IsIn, IsOptional, IsString, Length, MaxLength } from 'class-validator';
-import { EQUIPMENT, type Equipment } from '../../domain/equipment';
-import { MUSCLE_GROUPS, type MuscleGroup } from '../../domain/muscle-group';
+import { EQUIPMENT, MUSCLE_GROUPS, type Equipment, type MuscleGroup } from '../exercise.types';
 
 /** Trims text values. Anything else is returned unchanged, so the validators can reject it. */
 function trimText(value: unknown): unknown {

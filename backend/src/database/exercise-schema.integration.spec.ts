@@ -2,8 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { EQUIPMENT } from '../exercises/domain/equipment';
-import { MUSCLE_GROUPS } from '../exercises/domain/muscle-group';
+import { EQUIPMENT, MUSCLE_GROUPS } from '../exercises/exercise.types';
 import { createTestApp, migrateUp, resetExercises } from '../testing/integration-database';
 
 /** Inserts a row with raw SQL, so the database's own constraints are what is tested. */

@@ -1,29 +1,28 @@
-import { Module } from '@nestjs/common';
+import { Injectable, Module, type OnModuleInit } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { CreateExerciseUseCase } from './application/create-exercise.use-case';
-import { DeleteExerciseUseCase } from './application/delete-exercise.use-case';
-import { EXERCISE_REPOSITORY } from './application/exercise-repository';
-import { GetExerciseUseCase } from './application/get-exercise.use-case';
-import { ListExercisesUseCase } from './application/list-exercises.use-case';
-import { UpdateExerciseUseCase } from './application/update-exercise.use-case';
-import { ExercisesController } from './api/exercises.controller';
-import { ExerciseModel } from './infrastructure/exercise.model';
-import { ExerciseModelRegistration } from './infrastructure/exercise-model.registration';
-import { SequelizeExerciseRepository } from './infrastructure/sequelize-exercise.repository';
+import { Sequelize } from 'sequelize-typescript';
+import { ExercisesController } from './exercises.controller';
+import { ExerciseModel } from './exercise.model';
+import { ExercisesService } from './exercises.service';
+
+/**
+ * The shared connection has autoLoadModels turned off, so Sequelize does not discover models.
+ * SequelizeModule.forFeature only provides the @InjectModel token and does not register the model.
+ * This provider registers the exercise model on the shared connection when the module starts.
+ */
+@Injectable()
+class ExerciseModelRegistration implements OnModuleInit {
+  constructor(private readonly sequelize: Sequelize) {}
+
+  onModuleInit(): void {
+    this.sequelize.addModels([ExerciseModel]);
+  }
+}
 
 @Module({
   // forFeature provides the @InjectModel token. ExerciseModelRegistration adds the model to the connection.
   imports: [SequelizeModule.forFeature([ExerciseModel])],
   controllers: [ExercisesController],
-  providers: [
-    ExerciseModelRegistration,
-    CreateExerciseUseCase,
-    ListExercisesUseCase,
-    GetExerciseUseCase,
-    UpdateExerciseUseCase,
-    DeleteExerciseUseCase,
-    // The use cases depend on the port token. This line decides which implementation is used.
-    { provide: EXERCISE_REPOSITORY, useClass: SequelizeExerciseRepository },
-  ],
+  providers: [ExerciseModelRegistration, ExercisesService],
 })
 export class ExercisesModule {}

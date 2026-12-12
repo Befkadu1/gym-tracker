@@ -1,7 +1,7 @@
 import { ArgumentMetadata, ValidationPipe } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
-import { VALIDATION_PIPE_OPTIONS } from '../../../common/configure-app';
-import { ValidationFailedException } from '../../../common/validation-failed.exception';
+import { VALIDATION_PIPE_OPTIONS } from '../../common/configure-app';
+import { ValidationFailedException } from '../../common/validation-failed.exception';
 import { ExerciseIdParamDto } from './exercise-id-param.dto';
 
 const pipe = new ValidationPipe(VALIDATION_PIPE_OPTIONS);
