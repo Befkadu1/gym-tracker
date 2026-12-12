@@ -1,24 +1,28 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
-describe('App', () => {
+describe('App shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [provideRouter([])],
+    }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('renders the app name in the header', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    fixture.detectChanges();
+
+    const header = fixture.nativeElement.querySelector('header') as HTMLElement;
+    expect(header.textContent).toContain('Gym Tracker');
   });
 
-  it('should render title', async () => {
+  it('renders a link to the exercises page', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector('a[href="/exercises"]') as HTMLAnchorElement | null;
+    expect(link?.textContent?.trim()).toBe('Exercises');
   });
 });
