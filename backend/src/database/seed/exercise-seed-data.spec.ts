@@ -3,9 +3,8 @@ import { EQUIPMENT, MUSCLE_GROUPS } from '../../exercises/exercise.types';
 import { EXERCISE_SEED } from './exercise-seed-data';
 
 describe('EXERCISE_SEED (no database)', () => {
-  it('has about 30 entries', () => {
-    expect(EXERCISE_SEED.length).toBeGreaterThanOrEqual(30);
-    expect(EXERCISE_SEED.length).toBeLessThanOrEqual(35);
+  it('has the 48 approved entries (34 from issue #28 plus 14 added later)', () => {
+    expect(EXERCISE_SEED).toHaveLength(48);
   });
 
   it.each(EXERCISE_SEED.map((entry) => [entry.name, entry] as const))(
