@@ -1,7 +1,7 @@
-import { join } from 'node:path';
 import { Sequelize } from 'sequelize';
 import { EnvValidationError, validateEnv } from '../config/env.validation';
 import { buildSequelizeOptions } from './database.config';
+import { loadDotEnv } from './load-dot-env';
 import { createMigrator } from './umzug.factory';
 
 type Command = 'up' | 'down';
@@ -11,22 +11,6 @@ function parseCommand(argument: string | undefined): Command {
     return argument;
   }
   throw new Error('Usage: node dist/database/migrate.js <up|down>');
-}
-
-/**
- * Loads the same .env file that ConfigModule reads, so the CLI and the app use one configuration.
- * Variables that are already set in the environment keep their value.
- * This file runs from dist/database, so three levels up is the repository root.
- */
-function loadDotEnv(): void {
-  try {
-    process.loadEnvFile(join(__dirname, '..', '..', '..', '.env'));
-  } catch (error) {
-    // A missing .env is fine when the variables come from the real environment.
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-      throw error;
-    }
-  }
 }
 
 async function run(): Promise<void> {

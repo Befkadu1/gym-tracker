@@ -79,6 +79,18 @@ docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "CREATE DA
 - `npm run migration:down` drops the `exercises` table and all of its data permanently. There is no undo.
 - `docker compose down` stops the database and keeps its data. `docker compose down -v` **deletes all data**, including the development database.
 
+### Seeding starter exercises
+
+The seed inserts a set of common exercises. It is safe to run again: names that already exist
+(ignoring letter case) are skipped, and existing rows are never changed.
+
+```bash
+cd backend
+npm run migration:up && npm run seed   # migrations first, then the seed
+```
+
+The seed prints how many exercises it inserted and how many were already present.
+
 ## Project layout
 
 ```
