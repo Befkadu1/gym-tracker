@@ -3,7 +3,8 @@ import type { ExerciseFields } from '../../exercises/exercise.types';
 /**
  * The starter exercises the seed script inserts. Each value is typed as MuscleGroup and Equipment through
  * ExerciseFields, so a misspelt value is a compile error. Keep this list in this one file.
- * Proposed list, pending owner approval (GitHub issue #28).
+ * The first 34 entries were approved in GitHub issue #28. The owner later asked for the bodyweight and
+ * circuit exercises at the end of the list.
  */
 export const EXERCISE_SEED: readonly ExerciseFields[] = [
   // Chest
@@ -52,4 +53,19 @@ export const EXERCISE_SEED: readonly ExerciseFields[] = [
   { name: 'Deadlift', muscleGroup: 'Full body', equipment: 'Barbell', description: null },
   { name: 'Kettlebell swing', muscleGroup: 'Full body', equipment: 'Kettlebell', description: null },
   { name: 'Burpee', muscleGroup: 'Full body', equipment: 'Bodyweight', description: null },
+  // Added later: bodyweight and circuit exercises
+  { name: 'Bodyweight squat', muscleGroup: 'Quadriceps', equipment: 'Bodyweight', description: null },
+  { name: 'Lunge', muscleGroup: 'Quadriceps', equipment: 'Bodyweight', description: null },
+  { name: 'Squat jump', muscleGroup: 'Quadriceps', equipment: 'Bodyweight', description: null },
+  { name: 'Mountain climber', muscleGroup: 'Core', equipment: 'Bodyweight', description: null },
+  { name: 'Sit-up', muscleGroup: 'Core', equipment: 'Bodyweight', description: null },
+  { name: 'Lying leg raise', muscleGroup: 'Core', equipment: 'Bodyweight', description: null },
+  { name: 'Russian twist', muscleGroup: 'Core', equipment: 'Bodyweight', description: null },
+  { name: 'Side plank', muscleGroup: 'Core', equipment: 'Bodyweight', description: null },
+  { name: 'Jumping jack', muscleGroup: 'Full body', equipment: 'Bodyweight', description: null },
+  { name: 'Run in place', muscleGroup: 'Full body', equipment: 'Bodyweight', description: null },
+  { name: 'High knees', muscleGroup: 'Full body', equipment: 'Bodyweight', description: null },
+  { name: 'Skater hop', muscleGroup: 'Full body', equipment: 'Bodyweight', description: null },
+  { name: 'Dumbbell thruster', muscleGroup: 'Full body', equipment: 'Dumbbell', description: null },
+  { name: 'Dumbbell renegade row', muscleGroup: 'Back', equipment: 'Dumbbell', description: null },
 ];
