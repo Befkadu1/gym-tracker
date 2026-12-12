@@ -12,6 +12,7 @@
     "start:dev": "nest start --watch",
     "migration:up": "npm run build && node dist/database/migrate.js up",
     "migration:down": "npm run build && node dist/database/migrate.js down",
+    "seed": "npm run build && node dist/database/seed/seed.js",
     "test": "vitest run --config vitest.config.mts",
     "test:watch": "vitest --config vitest.config.mts",
     "test:integration": "vitest run --config vitest.integration.config.mts"

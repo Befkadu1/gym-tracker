@@ -25,7 +25,7 @@ currently in progress. Coding agents and developers must follow it.
 | M5: Recovery and Advanced Features | Not started |
 | M6: Production Readiness | Not started |
 
-Current slice: **M1(e): Angular create and edit form with validation** (in progress). M1(d) is complete and committed.
+Current slice: none. All M1 slices (a) to (f) are complete and committed. The owner decides when M1 is closed and M2 starts.
 
 ---
 
@@ -81,8 +81,8 @@ by owner decision (filtering and sorting happen in the browser; no API change).
 | M1(b) | First migration, create and list endpoints, validation, error format | Done (committed) |
 | M1(c) | Get one, update (PUT), delete (hard), 404 and 409 responses | Done (committed) |
 | M1(d) | Angular app shell and exercise list page (Signals) | Done (committed) |
-| M1(e) | Angular create and edit form with validation | In progress |
-| M1(f) | Idempotent seed script with the approved starter exercises | Not started (seed list needs approval) |
+| M1(e) | Angular create and edit form with validation | Done (committed) |
+| M1(f) | Idempotent seed script with the approved starter exercises | Done (committed) |
 
 ### Deliverables
 
