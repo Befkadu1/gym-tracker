@@ -80,8 +80,8 @@ implementing anything. It lists every milestone (M1 to M6), each slice, its
 acceptance criteria and the open decisions.
 
 **Current milestone:** M1, Project Foundation and Exercise Library.
-**Current slice:** M1(e), Angular create and edit form with validation (in progress).
-**Completed slices:** M1(a), Project foundation (committed). M1(b), Create and list exercises (committed). M1(c), Get one, update, delete (committed). M1(d), Angular app shell and exercise list page (committed).
+**Current slice:** none. All M1 slices are complete. The owner decides when M1 is closed and M2 starts.
+**Completed slices:** M1(a), Project foundation (committed). M1(b), Create and list exercises (committed). M1(c), Get one, update, delete (committed). M1(d), Angular app shell and exercise list page (committed). M1(e), Angular create and edit form with validation (committed). M1(f), Idempotent exercise seed script (committed).
 
 Rules for coding agents:
 
