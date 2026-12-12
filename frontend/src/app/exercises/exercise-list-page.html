@@ -1,4 +1,8 @@
-<h1>Exercises</h1>
+<header class="page-header">
+  <h1>Exercises</h1>
+  <button type="button" class="primary-button" disabled aria-describedby="add-hint">Add exercise</button>
+  <p id="add-hint" class="hint">Available in the next step.</p>
+</header>
 
 @if (loading()) {
   <p role="status">Loading exercises...</p>
@@ -7,23 +11,47 @@
 } @else if (isEmpty()) {
   <p>No exercises yet.</p>
 } @else {
-  <p>{{ count() }} exercises found.</p>
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Name</th>
-        <th scope="col">Primary muscle group</th>
-        <th scope="col">Equipment</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (exercise of items(); track exercise.id) {
-        <tr>
-          <td>{{ exercise.name }}</td>
-          <td>{{ exercise.muscleGroup }}</td>
-          <td>{{ exercise.equipment }}</td>
-        </tr>
+  <section class="filters" aria-label="Filter exercises">
+    <label for="exercise-search">Search by name</label>
+    <input
+      id="exercise-search"
+      #searchInput
+      type="search"
+      autocomplete="off"
+      [value]="query()"
+      (input)="query.set(searchInput.value)"
+    />
+
+    <div class="chips" role="group" aria-label="Filter by muscle group">
+      @for (group of muscleGroups(); track group) {
+        <button
+          type="button"
+          class="chip"
+          [class.chip-active]="group === activeGroup()"
+          [attr.aria-pressed]="group === activeGroup()"
+          (click)="selectedGroup.set(group)"
+        >
+          {{ group }}
+        </button>
       }
-    </tbody>
-  </table>
+    </div>
+  </section>
+
+  <p class="result-count">Showing {{ visibleItems().length }} of {{ items().length }} exercises.</p>
+
+  @if (visibleItems().length === 0) {
+    <p role="status">No exercises match your filters.</p>
+  } @else {
+    <ul class="exercise-grid">
+      @for (exercise of visibleItems(); track exercise.id) {
+        <li class="exercise-card">
+          <h2 class="exercise-name">{{ exercise.name }}</h2>
+          <div class="tags">
+            <span class="tag tag-group">{{ exercise.muscleGroup }}</span>
+            <span class="tag">{{ exercise.equipment }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  }
 }
