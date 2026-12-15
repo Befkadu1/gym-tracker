@@ -128,9 +128,13 @@ exercises with sets, reps and weight.
 - The name is a simple optional text field, at most 100 characters, and may be null. Examples: "Push Day", "Leg Day". There are no predefined categories or templates. The name is independent of exercises and entries: it describes the event, not the catalogue.
 - The name is nullable and optional, so the workouts table needs no backfill for it.
 - `performedOn` must be a valid calendar date. Future dates are rejected. Past dates and today are allowed, so workouts can be logged retrospectively.
+- "Today" is the calendar date in the Europe/Stockholm time zone at the moment of the request, with summer and winter time handled automatically. Reason: this is a single-user local app, so the owner's calendar day is the reference, and a future-date rule must be decided against one time zone.
 - Notes are separate from the name, optional, and at most 1,000 characters.
+- Name and notes are trimmed before they are stored. A value that contains only whitespace becomes null. "Whitespace" means the characters that JavaScript's `trim()` removes, including non-breaking space and the byte order mark.
+- Length of the name (100) and of the notes (1,000) is counted in Unicode code points, not UTF-16 units, so one emoji counts as one character. This matches PostgreSQL `varchar(n)`.
 - Validation of name and notes length, and of the future-date rule, is enforced on the backend (M2(a)). The frontend repeats the same length checks in the workout form (M2(e)), but the backend is authoritative.
-- Workouts list newest first: `performedOn` descending, then `createdAt` descending.
+- Workouts list newest first: `performedOn` descending, then `createdAt` descending, then `id` descending as a final tie-breaker.
+- The create response has no `Location` header yet. It is deferred to M2(c), when `GET /workouts/:id` exists.
 - Deleting a workout cascade-deletes its entries and sets. Implemented with the entries table in M2(b).
 - Deleting an exercise used by any workout entry is refused with 409 (restrictive foreign key). Implemented with the entries table in M2(b).
 - A workout contains entries that reference catalogue exercises. Entries have an order.
