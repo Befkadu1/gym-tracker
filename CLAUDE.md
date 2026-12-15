@@ -79,9 +79,9 @@ The project roadmap is in [ROADMAP.md](ROADMAP.md). Read it before planning or
 implementing anything. It lists every milestone (M1 to M6), each slice, its
 acceptance criteria and the open decisions.
 
-**Current milestone:** M1, Project Foundation and Exercise Library.
-**Current slice:** none. All M1 slices are complete. The owner decides when M1 is closed and M2 starts.
-**Completed slices:** M1(a), Project foundation (committed). M1(b), Create and list exercises (committed). M1(c), Get one, update, delete (committed). M1(d), Angular app shell and exercise list page (committed). M1(e), Angular create and edit form with validation (committed). M1(f), Idempotent exercise seed script (committed).
+**Current milestone:** M2, Workout Logging.
+**Current slice:** M2(a), Workouts table and migration; create and list workouts, with the optional workout name. In progress.
+**Completed slices:** M1(a), Project foundation (committed). M1(b), Create and list exercises (committed). M1(c), Get one, update, delete (committed). M1(d), Angular app shell and exercise list page (committed). M1(e), Angular create and edit form with validation (committed). M1(f), Idempotent exercise seed script (committed). M2(a), Workouts table and create and list workouts (complete, not committed yet).
 
 Rules for coding agents:
 
