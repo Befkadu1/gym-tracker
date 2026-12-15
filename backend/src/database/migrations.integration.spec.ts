@@ -32,7 +32,9 @@ describe('exercises migration (test database only)', () => {
     assertTestDatabase(sequelize.getDatabaseName());
     const migrator = createMigrator(sequelize);
 
-    await migrator.down();
+    // Reverts every migration, not just the last one. The exercises table is the first migration, so
+    // it can only be removed by reverting all of them. up() below restores them all again.
+    await migrator.down({ to: 0 });
     expect(await exercisesTableExists(sequelize)).toBe(false);
 
     await migrator.up();
