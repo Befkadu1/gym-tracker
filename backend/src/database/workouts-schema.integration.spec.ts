@@ -54,6 +54,29 @@ describe('workouts table (test database)', () => {
     ).rejects.toThrow();
   });
 
+  // The same whitespace that the DTO trims (JavaScript trim()). Passed as a parameter, so the characters arrive unchanged.
+  it.each([
+    ['a tab', '\t'],
+    ['a newline', '\n'],
+    ['a non-breaking space', ' '],
+    ['a byte order mark', '﻿'],
+    ['an ideographic space', '　'],
+    ['a mix of whitespace', ' \t\n  '],
+  ])('rejects a name that is only %s, even when written as raw SQL', async (_label, name) => {
+    await expect(
+      sequelize.query("INSERT INTO workouts (performed_on, name) VALUES ('2026-01-01', :name)", {
+        replacements: { name },
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('accepts a name with letters around whitespace', async () => {
+    await sequelize.query("INSERT INTO workouts (performed_on, name) VALUES ('2026-01-01', :name)", {
+      replacements: { name: ' Push ' },
+    });
+    await sequelize.query("DELETE FROM workouts WHERE name = :name", { replacements: { name: ' Push ' } });
+  });
+
   it('stores performed_on as a calendar date that is required', async () => {
     const column = (await readColumns(sequelize)).performed_on;
 
