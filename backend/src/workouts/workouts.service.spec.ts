@@ -47,7 +47,7 @@ describe('WorkoutsService', () => {
   });
 
   describe('list', () => {
-    it('orders by performedOn descending, then createdAt descending', async () => {
+    it('orders by performedOn, then createdAt, then id, all descending', async () => {
       model.findAll.mockResolvedValue([]);
 
       await service.list();
@@ -56,6 +56,7 @@ describe('WorkoutsService', () => {
         order: [
           ['performedOn', 'DESC'],
           ['createdAt', 'DESC'],
+          ['id', 'DESC'],
         ],
       });
     });

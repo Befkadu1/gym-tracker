@@ -180,5 +180,23 @@ describe('workouts API (test database)', () => {
 
       expect(response.body.items.map((item: WorkoutBody) => item.id)).toEqual([second.id, first.id]);
     });
+
+    it('breaks a tie on both day and creation time by id descending', async () => {
+      // Same performed_on and created_at, so only the id can decide. The higher id is inserted first, so
+      // insertion order does not produce the expected result by accident.
+      const createdAt = '2026-05-01T10:00:00Z';
+      const lowId = '00000000-0000-4000-8000-000000000001';
+      const highId = '00000000-0000-4000-8000-000000000002';
+      for (const id of [highId, lowId]) {
+        await sequelize.query(
+          'INSERT INTO workouts (id, performed_on, created_at, updated_at) VALUES (:id, :performedOn, :createdAt, :createdAt)',
+          { replacements: { id, performedOn: '2026-05-01', createdAt } },
+        );
+      }
+
+      const response = await request(app.getHttpServer()).get('/workouts').expect(200);
+
+      expect(response.body.items.map((item: WorkoutBody) => item.id)).toEqual([highId, lowId]);
+    });
   });
 });

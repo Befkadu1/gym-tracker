@@ -15,12 +15,16 @@ export class WorkoutsService {
     return this.workouts.create({ ...input });
   }
 
-  /** Newest workout first: performedOn descending, then createdAt descending for workouts on the same day. */
+  /**
+   * Newest workout first: performedOn, then createdAt, then id, all descending. id is unique, so it gives a
+   * fixed order even when two workouts share both the day and the creation time.
+   */
   list(): Promise<Workout[]> {
     return this.workouts.findAll({
       order: [
         ['performedOn', 'DESC'],
         ['createdAt', 'DESC'],
+        ['id', 'DESC'],
       ],
     });
   }
