@@ -181,6 +181,32 @@ describe('workouts API (test database)', () => {
       expect(response.body.items.map((item: WorkoutBody) => item.id)).toEqual([second.id, first.id]);
     });
 
+    it('returns the name that POST stored, unchanged', async () => {
+      await createWorkout(app, { performedOn: '2026-12-10', name: 'Push Day' });
+
+      const response = await request(app.getHttpServer()).get('/workouts').expect(200);
+
+      expect(response.body.items).toMatchObject([{ performedOn: '2026-12-10', name: 'Push Day' }]);
+    });
+
+    it('returns null for a workout whose name was blank, because POST stored null', async () => {
+      const created = await createWorkout(app, { performedOn: '2026-12-10', name: '   ' });
+      expect(created.name).toBeNull();
+
+      const response = await request(app.getHttpServer()).get('/workouts').expect(200);
+
+      expect(response.body.items).toMatchObject([{ id: created.id, name: null }]);
+    });
+
+    it('returns the name for named workouts and null for unnamed ones in the same list', async () => {
+      await createWorkout(app, { performedOn: '2026-05-01' });
+      await createWorkout(app, { performedOn: '2026-05-02', name: 'Leg Day' });
+
+      const response = await request(app.getHttpServer()).get('/workouts').expect(200);
+
+      expect(response.body.items.map((item: WorkoutBody) => item.name)).toEqual(['Leg Day', null]);
+    });
+
     it('breaks a tie on both day and creation time by id descending', async () => {
       // Same performed_on and created_at, so only the id can decide. The higher id is inserted first, so
       // insertion order does not produce the expected result by accident.
