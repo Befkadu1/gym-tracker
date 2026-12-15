@@ -60,3 +60,9 @@ export async function resetExercises(sequelize: Sequelize): Promise<void> {
   assertTestDatabase(sequelize.getDatabaseName());
   await sequelize.query('TRUNCATE exercises');
 }
+
+/** Empties the workouts table. Same safety check as resetExercises. */
+export async function resetWorkouts(sequelize: Sequelize): Promise<void> {
+  assertTestDatabase(sequelize.getDatabaseName());
+  await sequelize.query('TRUNCATE workouts');
+}
