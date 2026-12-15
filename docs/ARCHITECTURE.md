@@ -296,8 +296,8 @@ writes to the development database `gym_tracker`.
 | Milestone | Status | Summary |
 |---|---|---|
 | M1: Project foundation and exercise library | In progress (all slices done) | Exercise catalogue, health check, Angular list and form, seed |
-| M2: Workout logging | Not started | Sessions, exercises and sets |
-| M3: Workout planning | Not started | Reusable plans, start a session from a plan |
+| M2: Workout logging | Not started | Workouts, exercises and sets |
+| M3: Workout planning | Not started | Reusable plans, start a workout from a plan |
 | M4: Progress and analytics | Not started | Volume, personal records, weekly summary, charts |
 | M5: Recovery and advanced features | Not started | Rest days, recovery view, body-weight log |
 | M6: Production readiness | Not started | Authentication, container images, CI, logging, backups |

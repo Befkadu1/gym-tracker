@@ -19,13 +19,13 @@ currently in progress. Coding agents and developers must follow it.
 | Milestone | Status |
 |---|---|
 | M1: Project Foundation and Exercise Library | In progress |
-| M2: Workout Logging | Not started |
+| M2: Workout Logging | In progress |
 | M3: Workout Planning | Not started |
 | M4: Progress Tracking and Analytics | Not started |
 | M5: Recovery and Advanced Features | Not started |
 | M6: Production Readiness | Not started |
 
-Current slice: none. All M1 slices (a) to (f) are complete and committed. The owner decides when M1 is closed and M2 starts.
+Current slice: M2(a), Workouts table and migration; create and list workouts, with the optional workout name. In progress.
 
 ---
 
@@ -113,58 +113,68 @@ by owner decision (filtering and sorting happen in the browser; no API change).
 
 ## M2: Workout Logging
 
-**Objective:** record what the user actually did: a workout session on a date, containing
+**Objective:** record what the user actually did: a workout on a date, containing
 exercises with sets, reps and weight.
 
 **In scope:**
-- Create, list, view, edit and delete workout sessions.
-- Add exercises to a session, with ordered sets (reps and weight).
-- Web UI to log a session and review past sessions.
+- Create, list, view, edit and delete workouts.
+- Add exercises to a workout, with ordered sets (reps and weight).
+- Web UI to log a workout and review past workouts.
 
 **Out of scope:** planned workouts (M3), analytics (M4), user accounts (M6).
 
-**Data rules (to confirm before M2(a)):**
-- A session has a date and optional notes.
-- A session contains entries that reference catalogue exercises. Entries have an order.
+**Data rules (approved by the owner):**
+- A workout has a date (`performedOn`), an optional name and optional notes.
+- The name is a simple optional text field, at most 100 characters, and may be null. Examples: "Push Day", "Leg Day". There are no predefined categories or templates. The name is independent of exercises and entries: it describes the event, not the catalogue.
+- The name is nullable and optional, so the workouts table needs no backfill for it.
+- `performedOn` must be a valid calendar date. Future dates are rejected. Past dates and today are allowed, so workouts can be logged retrospectively.
+- "Today" is the calendar date in the Europe/Stockholm time zone at the moment of the request, with summer and winter time handled automatically. Reason: this is a single-user local app, so the owner's calendar day is the reference, and a future-date rule must be decided against one time zone.
+- Notes are separate from the name, optional, and at most 1,000 characters.
+- Name and notes are trimmed before they are stored. A value that contains only whitespace becomes null. "Whitespace" means the characters that JavaScript's `trim()` removes, including non-breaking space and the byte order mark.
+- Length of the name (100) and of the notes (1,000) is counted in Unicode code points, not UTF-16 units, so one emoji counts as one character. This matches PostgreSQL `varchar(n)`.
+- Validation of name and notes length, and of the future-date rule, is enforced on the backend (M2(a)). The frontend repeats the same length checks in the workout form (M2(e)), but the backend is authoritative.
+- Workouts list newest first: `performedOn` descending, then `createdAt` descending, then `id` descending as a final tie-breaker.
+- The create response has no `Location` header yet. It is deferred to M2(c), when `GET /workouts/:id` exists.
+- Deleting a workout cascade-deletes its entries and sets. Implemented with the entries table in M2(b).
+- Deleting an exercise used by any workout entry is refused with 409 (restrictive foreign key). Implemented with the entries table in M2(b).
+- A workout contains entries that reference catalogue exercises. Entries have an order.
 - Each entry has one or more sets, each with reps and weight in kilograms.
-- Deleting a session deletes its entries and sets (cascade).
-- Deleting an exercise that is used in any session is refused with 409 (restrictive foreign key).
 
 ### Slices
 
 | Slice | Scope | Status |
 |---|---|---|
-| M2(a) | Sessions table and migration; create and list sessions | Not started |
-| M2(b) | Entries and sets; add exercises and sets to a session | Not started |
-| M2(c) | View, update and delete sessions; 404 and 409 handling | Not started |
-| M2(d) | Angular session list and session detail pages | Not started |
-| M2(e) | Angular logging form (add exercise, add sets) | Not started |
+| M2(a) | Workouts table and migration, including the optional workout name; create and list workouts | In progress |
+| M2(b) | Entries and sets; add exercises and sets to a workout | Not started |
+| M2(c) | View, update and delete workouts; 404 and 409 handling | Not started |
+| M2(d) | Angular workout list and workout detail pages (shows name, falls back to date when name is null) | Not started |
+| M2(e) | Angular logging form (workout date, name and notes with length validation; add exercise, add sets) | Not started |
 
 ### Acceptance criteria
 
-1. A session can be created with a date, then retrieved with its exercises and sets.
-2. Deleting a session removes its entries and sets, and nothing else.
-3. Deleting an exercise referenced by a session returns 409 and changes nothing.
+1. A workout can be created with a date, then retrieved with its exercises and sets.
+2. Deleting a workout removes its entries and sets, and nothing else.
+3. Deleting an exercise referenced by a workout returns 409 and changes nothing.
 4. Sets reject negative reps or weight, and reps must be whole numbers.
-5. The UI can log a complete session from start to finish.
+5. The UI can log a complete workout from start to finish.
 
 ### Open decisions for M2
 
 - Store the exercise name inside each entry, so a later rename does not change past logs?
   (Recommended: yes.)
 - Weight unit: kilograms only, or a per-user unit later?
-- Should a session allow exercises to be reordered after creation?
+- Should a workout allow exercises to be reordered after creation?
 
 ---
 
 ## M3: Workout Planning
 
-**Objective:** let the user define reusable workout plans, and start a session from a plan.
+**Objective:** let the user define reusable workout plans, and start a workout from a plan.
 
 **In scope:**
 - Create, list, view, edit and delete plans.
 - A plan contains exercises with target sets and target reps.
-- Start a new session pre-filled from a plan. Logged results stay separate from the plan.
+- Start a new workout pre-filled from a plan. Logged results stay separate from the plan.
 
 **Out of scope:** automatic progression, coaching suggestions, shared plans (M6).
 
@@ -174,14 +184,14 @@ exercises with sets, reps and weight.
 |---|---|---|
 | M3(a) | Plans table and migration; create and list plans | Not started |
 | M3(b) | Plan exercises with target sets and reps | Not started |
-| M3(c) | Start a session from a plan | Not started |
+| M3(c) | Start a workout from a plan | Not started |
 | M3(d) | Angular plan list and plan editor | Not started |
 
 ### Acceptance criteria
 
 1. A plan can be created with several exercises and targets.
-2. Starting a session from a plan creates a session with those exercises and no logged sets.
-3. Editing or deleting a plan does not change sessions that were already started from it.
+2. Starting a workout from a plan creates a workout with those exercises and no logged sets.
+3. Editing or deleting a plan does not change workouts that were already started from it.
 
 ### Open decisions for M3
 
@@ -197,7 +207,7 @@ exercises with sets, reps and weight.
 **In scope:**
 - Volume (sets x reps x weight) per exercise per week.
 - Personal records per exercise (heaviest weight at a given rep count).
-- Weekly summary: sessions, total volume, and most-trained muscle groups.
+- Weekly summary: workouts, total volume, and most-trained muscle groups.
 - Charts in the web UI.
 
 **Out of scope:** recovery estimates (M5), external data import, caching layers.
@@ -239,12 +249,12 @@ exercises with sets, reps and weight.
 | Slice | Scope | Status |
 |---|---|---|
 | M5(a) | Rest-day logging | Not started |
-| M5(b) | Recovery view per muscle group, derived from logged sessions | Not started |
+| M5(b) | Recovery view per muscle group, derived from logged workouts | Not started |
 | M5(c) | Body-weight log | Not started |
 
 ### Acceptance criteria
 
-1. Recovery days are calculated from logged sessions and rest days only.
+1. Recovery days are calculated from logged workouts and rest days only.
 2. The recovery view never recommends training. It only shows elapsed time.
 
 ### Open decisions for M5
@@ -258,7 +268,7 @@ exercises with sets, reps and weight.
 **Objective:** make the application deployable, secure and maintainable for real users.
 
 **In scope:**
-- User accounts and authentication. Each user owns their sessions and plans. The exercise
+- User accounts and authentication. Each user owns their workouts and plans. The exercise
   catalogue stays shared, with restricted editing.
 - Container images for the backend and the frontend.
 - Continuous integration: lint, unit and integration tests, build.
@@ -280,7 +290,7 @@ exercises with sets, reps and weight.
 
 ### Acceptance criteria
 
-1. A new user can register, log in, and see only their own sessions and plans.
+1. A new user can register, log in, and see only their own workouts and plans.
 2. The backend and frontend build as container images and run from them.
 3. A pull request cannot merge unless lint, tests and build pass.
 4. A restore from backup has been performed and documented.

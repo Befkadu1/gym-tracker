@@ -5,11 +5,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { assertTestDatabase, createTestApp, migrateUp } from '../testing/integration-database';
 import { createMigrator } from './umzug.factory';
 
-async function exercisesTableExists(sequelize: Sequelize): Promise<boolean> {
-  const [row] = await sequelize.query<{ exists: boolean }>(
-    "SELECT to_regclass('public.exercises') IS NOT NULL AS exists",
-    { type: QueryTypes.SELECT },
-  );
+async function tableExists(sequelize: Sequelize, table: 'exercises' | 'workouts'): Promise<boolean> {
+  const [row] = await sequelize.query<{ exists: boolean }>(`SELECT to_regclass('public.${table}') IS NOT NULL AS exists`, {
+    type: QueryTypes.SELECT,
+  });
   return row.exists;
 }
 
@@ -27,16 +26,20 @@ describe('exercises migration (test database only)', () => {
     await app?.close();
   });
 
-  it('creates the table on up, removes it on down, and creates it again on up', async () => {
+  it('creates the tables on up, removes them on down, and creates them again on up', async () => {
     // Checked again here, right before the destructive step. The migration itself never checks.
     assertTestDatabase(sequelize.getDatabaseName());
     const migrator = createMigrator(sequelize);
 
-    await migrator.down();
-    expect(await exercisesTableExists(sequelize)).toBe(false);
+    // Reverts every migration, not just the last one. The exercises table is the first migration, so
+    // it can only be removed by reverting all of them. up() below restores them all again.
+    await migrator.down({ to: 0 });
+    expect(await tableExists(sequelize, 'exercises')).toBe(false);
+    expect(await tableExists(sequelize, 'workouts')).toBe(false);
 
     await migrator.up();
-    expect(await exercisesTableExists(sequelize)).toBe(true);
+    expect(await tableExists(sequelize, 'exercises')).toBe(true);
+    expect(await tableExists(sequelize, 'workouts')).toBe(true);
   });
 
   it('records the migration in SequelizeMeta', async () => {
